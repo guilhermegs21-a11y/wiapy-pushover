@@ -27,6 +27,13 @@ const TOPOS = {
   '6b0f7956a3f9e70cf15f4385': 'Completo',
 };
 
+// Produtos do Natal (Moldes de Natal / Kit Natal Criativo)
+const NATAL = {
+  '6b120a5142993193820ebb81': 'Básico',
+  '6b120a540a9380e714eff830': 'Completo',
+  '6b120a5637897eabec1491a2': 'Completo',
+};
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(200).send('ok');
   if (req.query.k !== process.env.SECRET) return res.status(401).send('unauthorized');
@@ -41,8 +48,9 @@ export default async function handler(req, res) {
   const bordados = !!bid;
   const areaMembros = bordados ? BORDADOS_AREA[bid] : AREA_MEMBROS[checkoutId];
   const tid = [checkoutId, productId].find((id) => id && TOPOS[id]);
-  const kit = tid && !bordados ? TOPOS[tid] : areaMembros || (bordados ? BORDADOS[bid] : PREMIUM.includes(checkoutId) ? 'Premium' : 'Básico');
-  const produto = tid ? 'Topos' : bordados ? 'Bordados' : 'Calendários';
+  const nid = [checkoutId, productId].find((id) => id && NATAL[id]);
+  const kit = nid && !bordados && !tid ? NATAL[nid] : tid && !bordados ? TOPOS[tid] : areaMembros || (bordados ? BORDADOS[bid] : PREMIUM.includes(checkoutId) ? 'Premium' : 'Básico');
+  const produto = tid ? 'Topos' : nid ? 'Natal' : bordados ? 'Bordados' : 'Calendários';
   const liquido = ((p.amount || 0) - (p.fee || 0)) / 100;
   const [int, dec] = liquido.toFixed(2).split('.');
   const valor = 'R$ ' + int.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + dec;
