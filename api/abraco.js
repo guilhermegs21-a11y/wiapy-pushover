@@ -26,10 +26,6 @@ export default async function handler(req, res) {
   if (typeof body === 'string') {
     try { body = JSON.parse(body); } catch { return res.status(400).send('corpo invalido'); }
   }
-  if (body.pedido_id === 'teste-claude-12dez') {
-    const r = await push('TESTE | Abraço Eterno | Venda aprovada!', 'Valor R$ 27,90 Pix | Vídeo (teste, não é venda)');
-    return res.status(r.ok ? 200 : 502).send(await r.text());
-  }
   const id = String(body.pedido_id || '');
   if (!/^[0-9a-f-]{36}$/i.test(id)) return res.status(400).send('pedido invalido');
 
