@@ -43,6 +43,18 @@ export default async function handler(req, res) {
   const tiktok = Object.entries(utm).some(([k, x]) => typeof x === 'string' && x && (/tiktok/i.test(x) || /ttclid/i.test(k)));
   const titulo = 'Abraço Eterno | ' + (tiktok ? 'TikTok | Venda aprovada!' : 'Venda aprovada!');
 
+  // Abrazo Eterno (site em espanhol): o lead tem utm.pais ('MX', 'CL', 'CO', 'US'...).
+  // Pedido do Brasil não tem utm.pais e segue no aviso de sempre, sem mudança.
+  const pais = String(utm.pais || '').toUpperCase();
+  if (/^[A-Z]{2}$/.test(pais) && pais !== 'BR') {
+    const NOMES = { MX: 'México', CL: 'Chile', CO: 'Colômbia', US: 'EUA', AR: 'Argentina', PE: 'Peru', EC: 'Equador', ES: 'Espanha' };
+    const bandeira = String.fromCodePoint(...[...pais].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+    const usd = ((Number(o.valor_centavos) || 0) / 100 / 5.4).toFixed(2).replace('.', ',');
+    const tituloFora = 'Abrazo Eterno ' + bandeira + ' | ' + (tiktok ? 'TikTok | Venda aprovada!' : 'Venda aprovada!');
+    const rFora = await push(tituloFora, `Valor US$ ${usd} / ${brl(o.valor_centavos)} | ${kit} | ${NOMES[pais] || pais}`);
+    return res.status(rFora.ok ? 200 : 502).send(await rFora.text());
+  }
+
   const r = await push(titulo, `Valor ${brl(o.valor_centavos)} Pix | ${kit}`);
   return res.status(r.ok ? 200 : 502).send(await r.text());
 }
